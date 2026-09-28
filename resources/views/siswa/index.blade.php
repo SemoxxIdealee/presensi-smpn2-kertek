@@ -104,8 +104,8 @@
             </div>
         </div>
 
-        <div class="table-responsive">
-            <table class="table table-hover align-middle" id="tableSiswa">
+<div class="table-responsive" style="overflow: visible;">
+    <table class="table table-hover align-middle" id="tableSiswa">
                 <thead class="table-light">
                     <tr>
                         <th width="40">No</th>
@@ -329,4 +329,14 @@ document.querySelectorAll('.btnStatus').forEach(btn => {
     });
 });
 </script>
+@endpush
+@push('styles')
+<style>
+    .table-responsive {
+        overflow: visible !important;
+    }
+    .dropdown-menu {
+        z-index: 9999;
+    }
+</style>
 @endpush
