@@ -114,7 +114,6 @@
                         <th>NISN</th>
                         <th>Kelas</th>
                         <th>JK</th>
-                        <th width="50">QR</th>
                         <th width="80">Aksi</th>
                     </tr>
                 </thead>
@@ -145,11 +144,12 @@
                             </span>
                         </td>
                         <td>
-                            <div class="dropdown">
-                                <button class="btn btn-secondary btn-sm dropdown-toggle"
-                                        type="button" data-bs-toggle="dropdown">
-                                    <i class="bi bi-gear"></i>
-                                </button>
+<div class="dropdown">
+    <button class="btn btn-secondary btn-sm dropdown-toggle"
+            type="button" data-bs-toggle="dropdown"
+            style="white-space:nowrap;">
+        <i class="bi bi-gear me-1"></i> Aksi
+    </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li>
                                         <a class="dropdown-item" href="{{ route('siswa.show', $s) }}">
