@@ -145,14 +145,6 @@
                             </span>
                         </td>
                         <td>
-                            @if($s->qr_code)
-                                <img src="{{ asset('storage/' . $s->qr_code) }}"
-                                     width="32" height="32">
-                            @else
-                                <span class="text-muted">-</span>
-                            @endif
-                        </td>
-                        <td>
                             <div class="dropdown">
                                 <button class="btn btn-secondary btn-sm dropdown-toggle"
                                         type="button" data-bs-toggle="dropdown">
@@ -170,13 +162,6 @@
                                             <i class="bi bi-person-check me-2 text-secondary"></i> Update Status
                                         </button>
                                     </li>
-                                    @if($s->qr_code)
-                                    <li>
-                                        <a class="dropdown-item" href="{{ route('siswa.downloadQr', $s) }}">
-                                            <i class="bi bi-qr-code me-2 text-success"></i> Download QR
-                                        </a>
-                                    </li>
-                                    @endif
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
                                         <a class="dropdown-item" href="{{ route('siswa.edit', $s) }}">

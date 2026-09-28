@@ -90,23 +90,6 @@
 
                     {{-- QR Code + Face ID --}}
                     <div class="col-md-4 mb-3">
-
-                        {{-- QR Code --}}
-                        <p class="text-muted mb-1" style="font-size:13px;">QR Code Presensi</p>
-                        @if($siswa->qr_code)
-                            <img src="{{ asset('storage/' . $siswa->qr_code) }}"
-                                 width="120" height="120"
-                                 style="border:2px solid #dee2e6; border-radius:8px; padding:5px;">
-                            <div class="mt-2">
-                                <a href="{{ route('siswa.downloadQr', $siswa) }}"
-                                   class="btn btn-sm btn-success">
-                                    <i class="bi bi-download me-1"></i> Download QR
-                                </a>
-                            </div>
-                        @else
-                            <span class="text-muted">QR Code belum dibuat</span>
-                        @endif
-
                         {{-- Face ID --}}
                         <p class="text-muted mb-1 mt-3" style="font-size:13px;">Face ID</p>
                         @if($siswa->face_descriptor)

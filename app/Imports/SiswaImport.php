@@ -8,9 +8,6 @@ use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
-use Endroid\QrCode\Builder\Builder;
-use Endroid\QrCode\Encoding\Encoding;
-use Endroid\QrCode\Writer\PngWriter;
 use Illuminate\Support\Facades\Storage;
 
 class SiswaImport implements ToCollection, WithHeadingRow, SkipsEmptyRows
@@ -57,18 +54,6 @@ class SiswaImport implements ToCollection, WithHeadingRow, SkipsEmptyRows
                     'kelas_id'      => $kelas->id,
                     'jenis_kelamin' => $jk,
                 ]);
-
-                // Generate QR Code
-                $qrFilename = 'qrcodes/siswa_' . $siswa->id . '.png';
-                $result = Builder::create()
-                    ->writer(new PngWriter())
-                    ->data($siswa->nisn)
-                    ->encoding(new Encoding('UTF-8'))
-                    ->size(300)
-                    ->margin(10)
-                    ->build();
-                Storage::disk('public')->put($qrFilename, $result->getString());
-                $siswa->update(['qr_code' => $qrFilename]);
 
                 $this->berhasil++;
 

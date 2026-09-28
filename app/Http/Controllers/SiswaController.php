@@ -8,9 +8,6 @@ use App\Models\Siswa;
 use App\Models\Kelas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Endroid\QrCode\Builder\Builder;
-use Endroid\QrCode\Encoding\Encoding;
-use Endroid\QrCode\Writer\PngWriter;
 
 class SiswaController extends Controller
 {
@@ -53,17 +50,6 @@ public function index()
 
         $siswa = Siswa::create($data);
 
-        // Generate QR Code
-        $qrFilename = 'qrcodes/siswa_' . $siswa->id . '.png';
-        $result = Builder::create()
-            ->writer(new PngWriter())
-            ->data($siswa->nisn)
-            ->encoding(new Encoding('UTF-8'))
-            ->size(300)
-            ->margin(10)
-            ->build();
-        Storage::disk('public')->put($qrFilename, $result->getString());
-        $siswa->update(['qr_code' => $qrFilename]);
 
         return redirect()->route('siswa.index')
                          ->with('success', 'Data siswa berhasil ditambahkan!');
@@ -100,22 +86,6 @@ public function index()
             $data['foto'] = $filename;
         }
 
-        // Regenerate QR Code jika NISN berubah
-        if ($siswa->nisn !== $request->nisn) {
-            if ($siswa->qr_code) {
-                Storage::disk('public')->delete($siswa->qr_code);
-            }
-            $qrFilename = 'qrcodes/siswa_' . $siswa->id . '.png';
-            $result = Builder::create()
-                ->writer(new PngWriter())
-                ->data($request->nisn)
-                ->encoding(new Encoding('UTF-8'))
-                ->size(300)
-                ->margin(10)
-                ->build();
-            Storage::disk('public')->put($qrFilename, $result->getString());
-            $data['qr_code'] = $qrFilename;
-        }
 
         $siswa->update($data);
 
@@ -126,7 +96,6 @@ public function index()
     public function destroy(Siswa $siswa)
     {
         if ($siswa->foto)    Storage::disk('public')->delete($siswa->foto);
-        if ($siswa->qr_code) Storage::disk('public')->delete($siswa->qr_code);
         $siswa->delete();
 
         return redirect()->route('siswa.index')

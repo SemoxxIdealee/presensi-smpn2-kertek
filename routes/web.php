@@ -41,7 +41,6 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/siswa/import', [SiswaController::class, 'import'])->name('siswa.import');
         Route::post('/siswa/{siswa}/face', [SiswaController::class, 'saveFace'])->name('siswa.saveFace');
         Route::get('/siswa/template', [SiswaController::class, 'downloadTemplate'])->name('siswa.template');
-        Route::get('/siswa/{siswa}/download-qr', [SiswaController::class, 'downloadQr'])->name('siswa.downloadQr');
         Route::resource('siswa', SiswaController::class);
 
         Route::get('/guru/import', [GuruController::class, 'importForm'])->name('guru.importForm');

@@ -68,7 +68,7 @@
                     </tr>
                     <tr>
                         <td class="text-muted">Sistem</td>
-                        <td class="fw-bold">Presensi QR Code</td>
+                        <td class="fw-bold">Presensi Face ID</td>
                     </tr>
                     <tr>
                         <td class="text-muted">Tanggal</td>
