@@ -99,6 +99,7 @@
     flex: 1;
     padding: 8px 0;
     overflow-y: auto;
+    overflow-x: hidden;
 }
 
         .menu-label {
@@ -156,6 +157,7 @@
     padding: 16px;
     border-top: 1px solid rgba(255,255,255,0.12);
     flex-shrink: 0;
+    background: linear-gradient(180deg, #1565C0 0%, #0D47A1 100%);
 }
         .btn-logout {
             display: flex;
