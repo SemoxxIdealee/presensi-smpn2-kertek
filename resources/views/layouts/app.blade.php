@@ -21,6 +21,7 @@
         .sidebar {
             width: 270px;
             height: 100vh;
+            height: 100dvh;
             background: linear-gradient(180deg, #1565C0 0%, #0D47A1 100%);
             position: fixed;
             top: 0; left: 0;
@@ -155,6 +156,9 @@
             padding: 16px;
             border-top: 1px solid rgba(255,255,255,0.12);
             flex-shrink: 0;
+            position: sticky;
+            bottom: 0;
+            background: #0D47A1;
         }
 
         .btn-logout {
