@@ -1,24 +1,23 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use App\Exports\TemplateSiswaExport;
 use App\Imports\SiswaImport;
-use Maatwebsite\Excel\Facades\Excel;
-use App\Models\Siswa;
 use App\Models\Kelas;
+use App\Models\Siswa;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Facades\Excel;
 
 class SiswaController extends Controller
 {
-public function index()
-{
-    $siswa = Siswa::with('kelas')
-                  ->where('status', 'aktif')
-                  ->orderBy('nama_lengkap')
-                  ->get();
-    return view('siswa.index', compact('siswa'));
-}
+    public function index()
+    {
+        $siswa = Siswa::with('kelas')->where('status', 'aktif')->orderBy('nama_lengkap')->get();
+        return view('siswa.index', compact('siswa'));
+    }
+
     public function create()
     {
         $kelas = Kelas::orderBy('tingkat')->orderBy('nama_kelas')->get();
@@ -36,23 +35,21 @@ public function index()
             'foto_crop'     => 'nullable|string',
         ]);
 
-        $data = $request->except('foto_crop');
+        $data = $request->only(['nama_lengkap', 'nisn', 'nis', 'kelas_id', 'jenis_kelamin']);
 
-        // Simpan foto crop
         if ($request->filled('foto_crop')) {
-            $base64   = $request->foto_crop;
-            $image    = str_replace('data:image/jpeg;base64,', '', $base64);
-            $image    = base64_decode($image);
-            $filename = 'foto_siswa/' . uniqid() . '.jpg';
-            Storage::disk('public')->put($filename, $image);
-            $data['foto'] = $filename;
+            $data['foto'] = $this->simpanFoto($request->foto_crop);
         }
 
-        $siswa = Siswa::create($data);
-
+        Siswa::create($data);
 
         return redirect()->route('siswa.index')
-                         ->with('success', 'Data siswa berhasil ditambahkan!');
+                         ->with('success', 'Data siswa berhasil ditambahkan! Daftarkan wajahnya lewat menu Lihat Detail.');
+    }
+
+    public function show(Siswa $siswa)
+    {
+        return view('siswa.show', compact('siswa'));
     }
 
     public function edit(Siswa $siswa)
@@ -71,188 +68,152 @@ public function index()
             'jenis_kelamin' => 'required|in:L,P',
         ]);
 
-        $data = $request->except('foto_crop');
+        $data = $request->only(['nama_lengkap', 'nisn', 'nis', 'kelas_id', 'jenis_kelamin']);
 
-        // Update foto crop
         if ($request->filled('foto_crop')) {
             if ($siswa->foto) {
                 Storage::disk('public')->delete($siswa->foto);
             }
-            $base64   = $request->foto_crop;
-            $image    = str_replace('data:image/jpeg;base64,', '', $base64);
-            $image    = base64_decode($image);
-            $filename = 'foto_siswa/' . uniqid() . '.jpg';
-            Storage::disk('public')->put($filename, $image);
-            $data['foto'] = $filename;
+            $data['foto'] = $this->simpanFoto($request->foto_crop);
         }
-
 
         $siswa->update($data);
 
-        return redirect()->route('siswa.index')
-                         ->with('success', 'Data siswa berhasil diupdate!');
+        return redirect()->route('siswa.index')->with('success', 'Data siswa berhasil diupdate!');
     }
 
     public function destroy(Siswa $siswa)
     {
-        if ($siswa->foto)    Storage::disk('public')->delete($siswa->foto);
+        if ($siswa->foto) {
+            Storage::disk('public')->delete($siswa->foto);
+        }
         $siswa->delete();
 
-        return redirect()->route('siswa.index')
-                         ->with('success', 'Data siswa berhasil dihapus!');
+        return redirect()->route('siswa.index')->with('success', 'Data siswa berhasil dihapus!');
     }
 
-    public function show(Siswa $siswa)
+    // ===== FACE ID =====
+    public function saveFace(Request $request, Siswa $siswa)
     {
-        return view('siswa.show', compact('siswa'));
-    }
+        $request->validate(['face_descriptor' => 'required|string']);
 
-    public function downloadQr(Siswa $siswa)
-    {
-        if (!$siswa->qr_code) {
-            return back()->with('error', 'QR Code belum tersedia!');
+        $desc = json_decode($request->face_descriptor);
+        if (!is_array($desc) || count($desc) !== 128) {
+            return response()->json(['success' => false, 'message' => 'Data wajah tidak valid.'], 422);
         }
 
-        $path = storage_path('app/public/' . $siswa->qr_code);
+        $siswa->update(['face_descriptor' => $request->face_descriptor]);
 
-        if (!file_exists($path)) {
-            return back()->with('error', 'File QR Code tidak ditemukan!');
-        }
-
-        $filename = 'QR_' . $siswa->nisn . '_' . str_replace(' ', '_', $siswa->nama_lengkap) . '.png';
-
-        return response()->download($path, $filename);
+        return response()->json(['success' => true, 'message' => 'Data wajah berhasil disimpan!']);
     }
+
+    // ===== IMPORT =====
     public function importForm()
-{
-    return view('siswa.import');
-}
-
-public function import(Request $request)
-{
-    $request->validate([
-        'file' => 'required|mimes:xlsx,xls|max:5120',
-    ], [
-        'file.required' => 'Pilih file Excel terlebih dahulu!',
-        'file.mimes'    => 'File harus berformat .xlsx atau .xls!',
-        'file.max'      => 'Ukuran file maksimal 5MB!',
-    ]);
-
-    $import = new SiswaImport();
-    Excel::import($import, $request->file('file'));
-
-    $pesan = "Berhasil import {$import->berhasil} siswa.";
-    if ($import->gagal > 0) {
-        $pesan .= " {$import->gagal} data gagal.";
+    {
+        return view('siswa.import');
     }
 
-    return redirect()->route('siswa.index')
-                     ->with('success', $pesan)
-                     ->with('import_errors', $import->errors);
-}
+    public function import(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|mimes:xlsx,xls|max:5120',
+        ], [
+            'file.required' => 'Pilih file Excel terlebih dahulu!',
+            'file.mimes'    => 'File harus berformat .xlsx atau .xls!',
+            'file.max'      => 'Ukuran file maksimal 5MB!',
+        ]);
 
-public function downloadTemplate()
-{
-    return Excel::download(new TemplateSiswaExport(), 'template_import_siswa.xlsx');
-}
-// Halaman arsip siswa lulus/keluar
-public function arsip()
-{
-    $siswa = Siswa::with('kelas')
-                  ->whereIn('status', ['lulus', 'keluar'])
-                  ->orderBy('status')
-                  ->orderBy('nama_lengkap')
-                  ->get();
-    return view('siswa.arsip', compact('siswa'));
-}
+        $import = new SiswaImport();
+        Excel::import($import, $request->file('file'));
 
-// Form naik kelas massal
-public function naikKelasForm()
-{
-    $kelas = Kelas::orderBy('tingkat')->orderBy('nama_kelas')->get();
-    return view('siswa.naik-kelas', compact('kelas'));
-}
-
-// Ambil siswa berdasarkan kelas (AJAX)
-public function getSiswaByKelas(Request $request)
-{
-    $siswa = Siswa::where('kelas_id', $request->kelas_id)
-                  ->where('status', 'aktif')
-                  ->orderBy('nama_lengkap')
-                  ->get(['id', 'nama_lengkap', 'nisn']);
-    return response()->json($siswa);
-}
-
-// Proses naik kelas massal
-public function naikKelas(Request $request)
-{
-    $request->validate([
-        'kelas_tujuan_id' => 'required|exists:kelas,id',
-        'siswa_ids'       => 'required|array|min:1',
-        'siswa_ids.*'     => 'exists:siswa,id',
-    ], [
-        'siswa_ids.required' => 'Pilih minimal 1 siswa!',
-    ]);
-
-    $kelasTujuan = Kelas::find($request->kelas_tujuan_id);
-    $jumlah      = 0;
-
-    foreach ($request->siswa_ids as $id) {
-        $siswa = Siswa::find($id);
-        if ($siswa) {
-            $siswa->update(['kelas_id' => $request->kelas_tujuan_id]);
-            $jumlah++;
+        $pesan = "Berhasil import {$import->berhasil} siswa.";
+        if ($import->gagal > 0) {
+            $pesan .= " {$import->gagal} data gagal.";
         }
+
+        return redirect()->route('siswa.index')
+                         ->with('success', $pesan)
+                         ->with('import_errors', $import->errors);
     }
 
-    return redirect()->route('siswa.index')
-                     ->with('success', "{$jumlah} siswa berhasil dipindah ke {$kelasTujuan->nama_kelas}!");
-}
+    public function downloadTemplate()
+    {
+        return Excel::download(new TemplateSiswaExport(), 'template_import_siswa.xlsx');
+    }
 
-// Update status siswa (lulus/keluar)
-public function updateStatus(Request $request, Siswa $siswa)
-{
-    $request->validate([
-        'status'             => 'required|in:aktif,lulus,keluar',
-        'keterangan_status'  => 'nullable|string|max:255',
-        'tahun_lulus'        => 'nullable|integer|min:2000|max:2100',
-    ]);
+    // ===== ARSIP & NAIK KELAS =====
+    public function arsip()
+    {
+        $siswa = Siswa::with('kelas')
+                      ->whereIn('status', ['lulus', 'keluar'])
+                      ->orderBy('status')->orderBy('nama_lengkap')->get();
+        return view('siswa.arsip', compact('siswa'));
+    }
 
-    $siswa->update([
-        'status'            => $request->status,
-        'keterangan_status' => $request->keterangan_status,
-        'tahun_lulus'       => $request->status === 'lulus' ? $request->tahun_lulus : null,
-    ]);
+    public function naikKelasForm()
+    {
+        $kelas = Kelas::orderBy('tingkat')->orderBy('nama_kelas')->get();
+        return view('siswa.naik-kelas', compact('kelas'));
+    }
 
-    return redirect()->back()
-                     ->with('success', "Status {$siswa->nama_lengkap} berhasil diubah!");
-}
+    public function getSiswaByKelas(Request $request)
+    {
+        return response()->json(
+            Siswa::where('kelas_id', $request->kelas_id)
+                 ->where('status', 'aktif')
+                 ->orderBy('nama_lengkap')
+                 ->get(['id', 'nama_lengkap', 'nisn'])
+        );
+    }
 
-// Kembalikan siswa dari arsip ke aktif
-public function kembalikanAktif(Siswa $siswa)
-{
-    $siswa->update([
-        'status'            => 'aktif',
-        'keterangan_status' => null,
-        'tahun_lulus'       => null,
-    ]);
+    public function naikKelas(Request $request)
+    {
+        $request->validate([
+            'kelas_tujuan_id' => 'required|exists:kelas,id',
+            'siswa_ids'       => 'required|array|min:1',
+            'siswa_ids.*'     => 'exists:siswa,id',
+        ], [
+            'siswa_ids.required' => 'Pilih minimal 1 siswa!',
+        ]);
 
-    return redirect()->route('siswa.arsip')
-                     ->with('success', "{$siswa->nama_lengkap} berhasil dikembalikan ke daftar aktif!");
-}
-public function saveFace(Request $request, Siswa $siswa)
-{
-    $request->validate([
-        'face_descriptor' => 'required|string',
-    ]);
+        $kelasTujuan = Kelas::find($request->kelas_tujuan_id);
+        $jumlah = Siswa::whereIn('id', $request->siswa_ids)->update(['kelas_id' => $kelasTujuan->id]);
 
-    $siswa->update([
-        'face_descriptor' => $request->face_descriptor
-    ]);
+        return redirect()->route('siswa.index')
+                         ->with('success', "{$jumlah} siswa berhasil dipindah ke {$kelasTujuan->nama_kelas}!");
+    }
 
-    return response()->json([
-        'success' => true,
-        'message' => 'Data wajah berhasil disimpan!'
-    ]);
-}
+    public function updateStatus(Request $request, Siswa $siswa)
+    {
+        $request->validate([
+            'status'            => 'required|in:aktif,lulus,keluar',
+            'keterangan_status' => 'nullable|string|max:255',
+            'tahun_lulus'       => 'nullable|integer|min:2000|max:2100',
+        ]);
+
+        $siswa->update([
+            'status'            => $request->status,
+            'keterangan_status' => $request->keterangan_status,
+            'tahun_lulus'       => $request->status === 'lulus' ? $request->tahun_lulus : null,
+        ]);
+
+        return redirect()->back()->with('success', "Status {$siswa->nama_lengkap} berhasil diubah!");
+    }
+
+    public function kembalikanAktif(Siswa $siswa)
+    {
+        $siswa->update(['status' => 'aktif', 'keterangan_status' => null, 'tahun_lulus' => null]);
+
+        return redirect()->route('siswa.arsip')
+                         ->with('success', "{$siswa->nama_lengkap} berhasil dikembalikan ke daftar aktif!");
+    }
+
+    // ===== HELPER =====
+    private function simpanFoto(string $base64): string
+    {
+        $image    = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $base64));
+        $filename = 'foto_siswa/' . uniqid() . '.jpg';
+        Storage::disk('public')->put($filename, $image);
+        return $filename;
+    }
 }

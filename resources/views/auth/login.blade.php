@@ -221,11 +221,11 @@
             <i class="bi bi-mortarboard-fill" style="font-size:40px; color:white;"></i>
         </div>
         <h2>SMPN 2 Kertek</h2>
-        <p>Sistem Presensi Digital<br>Berbasis QR Code</p>
+        <p>Sistem Presensi Digital<br>Berbasis Face ID</p>
 
         <div class="fitur-item">
             <i class="bi bi-qr-code-scan"></i>
-            <span>Presensi cepat dengan scan QR Code</span>
+            <span>Presensi cepat dengan scan Face ID</span>
         </div>
         <div class="fitur-item">
             <i class="bi bi-graph-up"></i>

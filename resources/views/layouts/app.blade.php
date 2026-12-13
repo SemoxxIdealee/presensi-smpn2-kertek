@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Presensi SMPN 2 Kertek')</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
@@ -475,31 +475,23 @@
 
         @if(auth()->user()->isGuru())
         <div class="menu-label">Presensi</div>
-@if($punyaJadwal)
-<a href="{{ route('presensi.faceId') }}"
-   class="nav-link {{ request()->routeIs('presensi.faceId') ? 'active' : '' }}">
-    <i class="bi bi-person-bounding-box"></i> Face ID Presensi
-</a>
-<a href="{{ route('presensi.rekapGuru') }}"
-   class="nav-link {{ request()->routeIs('presensi.rekapGuru') ? 'active' : '' }}">
-    <i class="bi bi-clipboard-data"></i> Rekap Mapel Saya
-</a>
-<a href="{{ route('presensi.riwayatSiswa') }}"
-   class="nav-link {{ request()->routeIs('presensi.riwayatSiswa') ? 'active' : '' }}">
-    <i class="bi bi-person-lines-fill"></i> Riwayat Per Siswa
-</a>
-<a href="{{ route('jadwal.saya') }}"
-   class="nav-link {{ request()->routeIs('jadwal.saya') ? 'active' : '' }}">
-    <i class="bi bi-calendar-week"></i> Jadwal Mengajar
-</a>
-        @else
-        <div style="padding:10px 16px; margin:2px 10px;
-                    background:rgba(255,255,255,0.05); border-radius:10px;">
-            <small style="color:rgba(255,255,255,0.5); font-size:12px;">
-                <i class="bi bi-info-circle me-1"></i>
-                Belum ada jadwal mengajar
-            </small>
-        </div>
+        <a href="{{ route('presensi.harian') }}"
+           class="nav-link {{ request()->routeIs('presensi.harian') ? 'active' : '' }}">
+            <i class="bi bi-person-bounding-box"></i> Presensi Harian
+        </a>
+        @if($punyaJadwal)
+        <a href="{{ route('presensi.rekapGuru') }}"
+           class="nav-link {{ request()->routeIs('presensi.rekapGuru') ? 'active' : '' }}">
+            <i class="bi bi-clipboard-data"></i> Rekap Kelas Diajar
+        </a>
+        <a href="{{ route('presensi.riwayatSiswa') }}"
+           class="nav-link {{ request()->routeIs('presensi.riwayatSiswa') ? 'active' : '' }}">
+            <i class="bi bi-person-lines-fill"></i> Riwayat Per Siswa
+        </a>
+        <a href="{{ route('jadwal.saya') }}"
+           class="nav-link {{ request()->routeIs('jadwal.saya') ? 'active' : '' }}">
+            <i class="bi bi-calendar-week"></i> Jadwal Mengajar
+        </a>
         @endif
         @endif
 

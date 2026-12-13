@@ -8,15 +8,19 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('siswa', function (Blueprint $table) {
-            $table->longText('face_descriptor')->nullable()->after('qr_code');
-        });
+        if (!Schema::hasColumn('siswa', 'face_descriptor')) {
+            Schema::table('siswa', function (Blueprint $table) {
+                $table->longText('face_descriptor')->nullable();
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::table('siswa', function (Blueprint $table) {
-            $table->dropColumn('face_descriptor');
-        });
+        if (Schema::hasColumn('siswa', 'face_descriptor')) {
+            Schema::table('siswa', function (Blueprint $table) {
+                $table->dropColumn('face_descriptor');
+            });
+        }
     }
 };
