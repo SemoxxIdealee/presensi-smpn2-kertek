@@ -22,11 +22,7 @@ Proyek ini dikembangkan sebagai bagian dari **Kerja Praktik (KP)** Program Studi
 10. [Format File Import Excel](#format-file-import-excel)
 11. [Struktur Database](#struktur-database)
 12. [Struktur Folder](#struktur-folder)
-13. [Deploy ke Railway](#deploy-ke-railway)
-14. [Pemecahan Masalah](#pemecahan-masalah)
-15. [Keterbatasan](#keterbatasan)
-16. [Rencana Pengembangan](#rencana-pengembangan)
-17. [Pengembang](#pengembang)
+13. [Pengembang](#pengembang)
 
 ---
 
@@ -39,6 +35,7 @@ Presensi manual (memanggil nama atau tanda tangan) memakan waktu, mudah dititipk
 ## Fitur
 
 ### Presensi
+
 - **Presensi harian dengan Face ID**: satu kali scan wajah per siswa per hari, cukup dengan satu perangkat berkamera (HP, laptop, atau tablet).
 - **Input manual**: status Hadir, Izin, Sakit, atau Alpha beserta keterangan alasan. Berguna untuk siswa yang tidak masuk, atau sebagai cadangan kalau wajah gagal dikenali.
 - **Daftar siswa yang belum presensi** per kelas, ditampilkan langsung di halaman presensi.
@@ -46,6 +43,7 @@ Presensi manual (memanggil nama atau tanda tangan) memakan waktu, mudah dititipk
 - **Mencegah presensi ganda**: satu siswa hanya tercatat satu kali per hari.
 
 ### Rekap dan Laporan
+
 - Rekap per **bulan**, **semester** (Ganjil: Juli–Desember, Genap: Januari–Juni), dan **tahun**.
 - **Unduh Excel (.xlsx) dan PDF** untuk guru dan walikelas.
 - **Rekap per siswa** untuk walikelas, lengkap dengan persentase kehadiran. Siswa dengan kehadiran di bawah 75% ditandai.
@@ -53,6 +51,7 @@ Presensi manual (memanggil nama atau tanda tangan) memakan waktu, mudah dititipk
 - Dashboard ringkasan: jumlah siswa, guru, kelas, dan yang hadir hari ini.
 
 ### Manajemen Data (Admin)
+
 - CRUD **kelas, siswa, guru, jadwal pelajaran**, dan **akun pengguna**.
 - **Import Excel** untuk data siswa, guru, dan jadwal, dengan template yang dapat diunduh dan laporan error per baris.
 - **Naik kelas massal**: pilih kelas asal, centang siswa yang naik, lalu pilih kelas tujuan. Siswa tinggal kelas cukup tidak dicentang.
@@ -61,6 +60,7 @@ Presensi manual (memanggil nama atau tanda tangan) memakan waktu, mudah dititipk
 - Pencarian dan **filter** berbentuk checklist di setiap tabel.
 
 ### Antarmuka
+
 - Responsif untuk HP dan laptop (sidebar menjadi menu hamburger di layar kecil).
 - Menu menyesuaikan peran pengguna.
 
@@ -68,11 +68,11 @@ Presensi manual (memanggil nama atau tanda tangan) memakan waktu, mudah dititipk
 
 ## Peran Pengguna
 
-| Peran | Hak akses |
-|---|---|
-| **Admin** | Kelola semua data master (kelas, siswa, guru, jadwal, akun), import Excel, naik kelas, arsip, daftar wajah siswa, serta melihat rekap presensi harian. |
-| **Guru** | Presensi harian Face ID, input manual, rekap dan unduh laporan untuk kelas yang diajar, riwayat per siswa, jadwal mengajar, dan profil. |
-| **Walikelas** | Semua akses Guru, ditambah tutup presensi harian, rekap kelas sendiri (unduh Excel/PDF), rekap per siswa, dan detail siswa. |
+| Peran         | Hak akses                                                                                                                                              |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Admin**     | Kelola semua data master (kelas, siswa, guru, jadwal, akun), import Excel, naik kelas, arsip, daftar wajah siswa, serta melihat rekap presensi harian. |
+| **Guru**      | Presensi harian Face ID, input manual, rekap dan unduh laporan untuk kelas yang diajar, riwayat per siswa, jadwal mengajar, dan profil.                |
+| **Walikelas** | Semua akses Guru, ditambah tutup presensi harian, rekap kelas sendiri (unduh Excel/PDF), rekap per siswa, dan detail siswa.                            |
 
 Akun walikelas harus memiliki **kelas** pada pengaturan akunnya agar fitur kelasnya berfungsi.
 
@@ -80,16 +80,16 @@ Akun walikelas harus memiliki **kelas** pada pengaturan akunnya agar fitur kelas
 
 ## Teknologi
 
-| Bagian | Teknologi |
-|---|---|
-| Framework | Laravel 12 (PHP 8.2) |
-| Autentikasi | Laravel Breeze (Blade) dengan middleware peran buatan sendiri |
-| Basis data | MySQL |
-| Antarmuka | Blade, Bootstrap 5.3, Bootstrap Icons |
+| Bagian           | Teknologi                                                                                    |
+| ---------------- | -------------------------------------------------------------------------------------------- |
+| Framework        | Laravel 12 (PHP 8.2)                                                                         |
+| Autentikasi      | Laravel Breeze (Blade) dengan middleware peran buatan sendiri                                |
+| Basis data       | MySQL                                                                                        |
+| Antarmuka        | Blade, Bootstrap 5.3, Bootstrap Icons                                                        |
 | Face recognition | [face-api.js](https://github.com/justadudewhohacks/face-api.js) 0.22.2 (berjalan di browser) |
-| Crop foto | Cropper.js 1.5.13 |
-| Excel | `maatwebsite/excel` |
-| PDF | `barryvdh/laravel-dompdf` |
+| Crop foto        | Cropper.js 1.5.13                                                                            |
+| Excel            | `maatwebsite/excel`                                                                          |
+| PDF              | `barryvdh/laravel-dompdf`                                                                    |
 
 ---
 
@@ -232,8 +232,8 @@ for f in tiny_face_detector_model-weights_manifest.json tiny_face_detector_model
 
 Seeder `AdminSeeder` membuat satu akun admin:
 
-| Email | Password |
-|---|---|
+| Email                | Password   |
+| -------------------- | ---------- |
 | `admin@presensi.com` | `admin123` |
 
 > **Ganti password ini segera** setelah login pertama, terutama di server yang dapat diakses publik. Akun guru dan walikelas dibuat oleh admin lewat menu **Manajemen Akun**.
@@ -264,9 +264,9 @@ Tips pendaftaran wajah: wajah menghadap lurus, pencahayaan cukup merata, tanpa p
 
 ### Rekap dan laporan
 
-- **Walikelas**: *Rekap Kelas Saya* (unduh Excel/PDF), *Rekap Per Siswa*, lalu **Detail** untuk riwayat satu siswa.
-- **Guru**: *Rekap Kelas Diajar* dan *Riwayat Per Siswa*.
-- **Admin**: *Rekap Presensi* (per tanggal dan kelas).
+- **Walikelas**: _Rekap Kelas Saya_ (unduh Excel/PDF), _Rekap Per Siswa_, lalu **Detail** untuk riwayat satu siswa.
+- **Guru**: _Rekap Kelas Diajar_ dan _Riwayat Per Siswa_.
+- **Admin**: _Rekap Presensi_ (per tanggal dan kelas).
 
 ### Kenaikan kelas (admin, akhir tahun ajaran)
 
@@ -285,9 +285,9 @@ Gunakan tombol **Download Template Excel** di halaman import masing-masing agar 
 
 **Siswa**
 
-| nama_lengkap | nisn | nis | kelas | jenis_kelamin |
-|---|---|---|---|---|
-| Ahmad Fauzi | 1234567890 | 001 | VII A | L |
+| nama_lengkap | nisn       | nis | kelas | jenis_kelamin |
+| ------------ | ---------- | --- | ----- | ------------- |
+| Ahmad Fauzi  | 1234567890 | 001 | VII A | L             |
 
 - `nama_lengkap`, `nisn`, `kelas`, `jenis_kelamin` wajib diisi. `nis` boleh kosong.
 - `kelas` harus sama persis dengan nama kelas yang sudah ada.
@@ -296,15 +296,15 @@ Gunakan tombol **Download Template Excel** di halaman import masing-masing agar 
 
 **Guru**
 
-| nama_lengkap | nip | mata_pelajaran | no_hp |
-|---|---|---|---|
-| Budi Santoso | 198501012010011001 | Matematika | 081234567890 |
+| nama_lengkap | nip                | mata_pelajaran | no_hp        |
+| ------------ | ------------------ | -------------- | ------------ |
+| Budi Santoso | 198501012010011001 | Matematika     | 081234567890 |
 
 **Jadwal**
 
-| kelas | nama_guru | mata_pelajaran | hari | jam_mulai | jam_selesai |
-|---|---|---|---|---|---|
-| VII A | Budi Santoso | Matematika | Senin | 07:00 | 08:30 |
+| kelas | nama_guru    | mata_pelajaran | hari  | jam_mulai | jam_selesai |
+| ----- | ------------ | -------------- | ----- | --------- | ----------- |
+| VII A | Budi Santoso | Matematika     | Senin | 07:00     | 08:30       |
 
 - `nama_guru` harus sama persis dengan data guru. Import guru dulu sebelum import jadwal.
 - `hari` berisi Senin sampai Sabtu. Jam memakai format 24 jam.
@@ -315,16 +315,17 @@ Baris yang gagal tidak membatalkan baris lain. Daftar error per baris ditampilka
 
 ## Struktur Database
 
-| Tabel | Isi utama |
-|---|---|
-| `users` | Akun pengguna: `name`, `email`, `password`, `role` (`admin`/`guru`/`walikelas`), `guru_id`, `kelas_id` |
-| `kelas` | `nama_kelas`, `tingkat` (VII/VIII/IX) |
-| `siswa` | `nama_lengkap`, `nisn`, `nis`, `kelas_id`, `foto`, `jenis_kelamin`, `status`, `keterangan_status`, `tahun_lulus`, `face_descriptor` |
-| `guru` | `nama_lengkap`, `nip`, `mata_pelajaran`, `foto`, `no_hp` |
-| `jadwal_pelajaran` | `kelas_id`, `guru_id`, `mata_pelajaran`, `hari`, `jam_mulai`, `jam_selesai` |
-| `presensi` | `siswa_id`, `jadwal_id` (**kosong** untuk presensi harian), `tanggal`, `jam_scan`, `status` (`Hadir`/`Izin`/`Sakit`/`Alpha`), `keterangan` |
+| Tabel              | Isi utama                                                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `users`            | Akun pengguna: `name`, `email`, `password`, `role` (`admin`/`guru`/`walikelas`), `guru_id`, `kelas_id`                                     |
+| `kelas`            | `nama_kelas`, `tingkat` (VII/VIII/IX)                                                                                                      |
+| `siswa`            | `nama_lengkap`, `nisn`, `nis`, `kelas_id`, `foto`, `jenis_kelamin`, `status`, `keterangan_status`, `tahun_lulus`, `face_descriptor`        |
+| `guru`             | `nama_lengkap`, `nip`, `mata_pelajaran`, `foto`, `no_hp`                                                                                   |
+| `jadwal_pelajaran` | `kelas_id`, `guru_id`, `mata_pelajaran`, `hari`, `jam_mulai`, `jam_selesai`                                                                |
+| `presensi`         | `siswa_id`, `jadwal_id` (**kosong** untuk presensi harian), `tanggal`, `jam_scan`, `status` (`Hadir`/`Izin`/`Sakit`/`Alpha`), `keterangan` |
 
 Catatan desain:
+
 - Presensi harian disimpan dengan `jadwal_id = NULL`. Semua rekap hanya menghitung baris tersebut, sehingga data presensi per mapel dari versi lama tidak dihitung ganda.
 - `face_descriptor` berisi 128 angka dalam format JSON (`longText`).
 
@@ -354,108 +355,10 @@ resources/views/
 routes/web.php
 ```
 
----
-
-## Deploy ke Railway
-
-Aplikasi ini dapat dijalankan di [Railway](https://railway.app) dengan layanan MySQL.
-
-1. Hubungkan repository GitHub ke project Railway, lalu tambahkan layanan **MySQL**.
-2. Isi **Variables** pada layanan Laravel:
-
-   ```env
-   APP_NAME="Presensi SMPN 2 Kertek"
-   APP_ENV=production
-   APP_DEBUG=false
-   APP_KEY=<hasil: php artisan key:generate --show>
-   APP_URL=https://<domain-railway-anda>
-   APP_TIMEZONE=Asia/Jakarta
-
-   DB_CONNECTION=mysql
-   DB_HOST=<host dari layanan MySQL>
-   DB_PORT=3306
-   DB_DATABASE=<nama database>
-   DB_USERNAME=<user>
-   DB_PASSWORD=<password>
-   ```
-
-3. Setelah deploy berhasil, jalankan migrasi dan seeder:
-
-   ```bash
-   railway run php artisan migrate --force
-   railway run php artisan db:seed --class=AdminSeeder --force
-   railway run php artisan storage:link
-   ```
-
-4. Pastikan `public/face-models/` ikut ter-commit. Jika tidak, pendaftaran wajah gagal dengan galat 404.
-
-Railway memakai **HTTPS**, sehingga kamera HP dapat digunakan.
-
-> **Peringatan:** penyimpanan file di Railway bersifat sementara. **Foto yang diunggah akan hilang saat layanan di-deploy ulang**, kecuali memakai Railway Volume atau penyimpanan cloud. Data wajah (`face_descriptor`) tidak terpengaruh karena tersimpan di database.
-
----
-
-## Pemecahan Masalah
-
-| Gejala | Penyebab dan solusi |
-|---|---|
-| `SQLSTATE[HY000] [2002] ... actively refused it` | MySQL belum menyala. Start MySQL di XAMPP Control Panel. |
-| Kamera tidak bisa diakses | Akses lewat `http://localhost:8000` atau HTTPS, bukan `127.0.0.1`. Izinkan akses kamera di browser. |
-| `failed to fetch ... weights_manifest.json (404)` | Folder `public/face-models/` kosong atau tidak ikut ter-commit. Lihat bagian [Model Face ID](#model-face-id-wajib). |
-| `View [presensi.harian] not found` | File `resources/views/presensi/harian.blade.php` belum ada. |
-| `Route [...] not defined` | Jalankan `php artisan route:clear` dan pastikan `routes/web.php` sudah versi terbaru. |
-| `Duplicate column name` saat migrasi | Kolom sudah ada. Bungkus migrasi dengan `Schema::hasColumn(...)`. Jangan memakai `migrate:fresh` karena menghapus data. |
-| Hari atau tanggal presensi salah | Atur `'timezone' => 'Asia/Jakarta'` di `config/app.php`, lalu `php artisan config:clear`. |
-| `Class "ZipArchive" not found` / Composer minta ekstensi `zip`/`gd` | Aktifkan `extension=zip` dan `extension=gd` di `php.ini`, lalu restart Apache. |
-| Layar putih tanpa pesan | Set `APP_DEBUG=true` sementara, atau baca baris `local.ERROR` terbaru di `storage/logs/laravel.log`. |
-| Wajah selalu "tidak dikenali" | Wajah belum tersimpan atau pencahayaan saat daftar berbeda jauh dari saat scan. Daftarkan ulang di kondisi cahaya yang mirip. |
-
-Setelah mengubah view atau route, jalankan:
-
-```bash
-php artisan view:clear && php artisan route:clear && php artisan cache:clear
-```
-
----
-
-## Keterbatasan
-
-Bagian ini dicatat apa adanya agar penggunaan sistem tidak melebihi kemampuannya.
-
-- **Belum ada anti-spoofing (liveness detection).** Foto atau video wajah di layar HP kemungkinan masih dapat dikenali. Sistem ini mengurangi titip absen, tapi belum menjaminnya.
-- **Akurasi bergantung kondisi.** Pencahayaan, sudut wajah, kualitas kamera, dan jumlah siswa memengaruhi hasil. Semakin banyak siswa yang dicocokkan, semakin besar peluang salah kenali. Perlu diuji langsung di sekolah.
-- **Data biometrik adalah data pribadi yang sensitif**, apalagi untuk siswa di bawah umur. Sebelum dipakai nyata, sekolah perlu persetujuan dari orang tua atau wali dan kebijakan penyimpanan data.
-- **Foto hilang saat redeploy di Railway** (lihat bagian deploy).
-- **Belum ada backup database otomatis.**
-- Presensi harian bersifat **satu kali per hari**, tidak per mata pelajaran.
-- Guru dapat memilih kelas mana pun di daftar "Belum Presensi", bukan hanya kelas yang ia ajar.
-- Admin belum dapat mengunduh rekap dalam Excel atau PDF.
-- Presensi yang sudah tersimpan belum bisa dikoreksi lewat riwayat (hanya lewat input manual pada hari yang sama).
-- Menghapus kelas akan ikut menghapus siswa dan presensinya.
-
----
-
-## Rencana Pengembangan
-
-- Deteksi keaslian wajah (liveness / anti-spoofing)
-- Pembatasan kelas pada input manual sesuai peran
-- Unduh rekap Excel/PDF untuk admin
-- Edit atau koreksi status presensi dari riwayat
-- Dashboard dengan grafik kehadiran
-- Pemberitahuan kepada orang tua (misalnya WhatsApp) untuk siswa yang Alpha
-- Penyimpanan foto di cloud dan backup database terjadwal
-- Pembaruan dependensi untuk menutup advisory keamanan (`composer audit`)
-
----
-
 ## Pengembang
 
-- **Nama:** *(isi nama lengkap)*
-- **NIM:** *(isi NIM)*
+- **Nama:** _(Dimas Wahyu Ramadhani)_
+- **NIM:** _(2023150001)_
 - **Program Studi:** Teknik Informatika
-- **Dosen Pembimbing:** *(isi nama dosen)*
+- **Dosen Pembimbing:** _(Nahar Mardiyantoro, S.Kom., M.Kom.)_
 - **Lokasi KP:** SMPN 2 Kertek
-
-### Lisensi
-
-Proyek ini dibuat untuk keperluan akademik (Kerja Praktik). *(Tentukan lisensi jika repository akan dibuka untuk umum.)*
